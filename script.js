@@ -452,19 +452,23 @@ function initEditableProjectLinks() {
 }
 
 /* ---------------------------------------------------------
-   10. CONTACT FORM VALIDATION & SUBMISSION
+   10. CONTACT FORM VALIDATION & DIRECT GMAIL DELIVERY
    --------------------------------------------------------- */
 function initContactForm() {
   const form = document.getElementById('contactForm');
   const feedback = document.getElementById('formFeedback');
-  if (!form) return;
+  if (!form || !feedback) return;
 
-  form.addEventListener('submit', (e) => {
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('senderName').value.trim();
-    const email = document.getElementById('senderEmail').value.trim();
-    const subject = document.getElementById('senderSubject').value.trim();
-    const message = document.getElementById('senderMessage').value.trim();
+    e.stopPropagation();
+
+    const name = document.getElementById('senderName')?.value.trim() || '';
+    const email = document.getElementById('senderEmail')?.value.trim() || '';
+    const subject = document.getElementById('senderSubject')?.value.trim() || '';
+    const message = document.getElementById('senderMessage')?.value.trim() || '';
 
     if (!name || !email || !subject || !message) {
       feedback.style.color = '#ef4444';
@@ -472,11 +476,43 @@ function initContactForm() {
       return;
     }
 
-    const mailtoLink = `mailto:manjhivijay8221@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
-    feedback.style.color = '#10b981';
-    feedback.textContent = 'Opening your email client to send the message...';
-    window.location.href = mailtoLink;
-    form.reset();
+    if (submitBtn) submitBtn.disabled = true;
+    feedback.style.color = '#38bdf8';
+    feedback.textContent = 'Sending message to Gmail...';
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          access_key: '972fff75-2c2f-4f2c-b409-b94c4c4873d7', 
+          from_name: 'Portfolio Contact Form',
+          name,
+          email,
+          subject,
+          message
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        feedback.style.color = '#10b981';
+        feedback.textContent = `Thank you, ${name}! Your message has been sent directly to Gmail.`;
+        form.reset();
+      } else {
+        feedback.style.color = '#ef4444';
+        feedback.textContent = data.message || 'Could not send message. Check your Web3Forms access key.';
+      }
+    } catch (error) {
+      feedback.style.color = '#ef4444';
+      feedback.textContent = 'Network error. Please try again later.';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 
