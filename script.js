@@ -460,6 +460,8 @@ function initContactForm() {
   if (!form || !feedback) return;
 
   const submitBtn = form.querySelector('button[type="submit"]');
+  
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -476,6 +478,13 @@ function initContactForm() {
       return;
     }
 
+    if (!emailRegex.test(email)) {
+      feedback.style.color = '#ef4444';
+      feedback.textContent = 'Please enter a valid email address (e.g., name@gmail.com).';
+      document.getElementById('senderEmail')?.focus();
+      return;
+    }
+
     if (submitBtn) submitBtn.disabled = true;
     feedback.style.color = '#38bdf8';
     feedback.textContent = 'Sending message to Gmail...';
@@ -488,7 +497,7 @@ function initContactForm() {
           Accept: 'application/json'
         },
         body: JSON.stringify({
-          access_key: '972fff75-2c2f-4f2c-b409-b94c4c4873d7', 
+          access_key: '972fff75-2c2f-4f2c-b409-b94c4c4873d7',
           from_name: 'Portfolio Contact Form',
           name,
           email,
@@ -501,7 +510,7 @@ function initContactForm() {
 
       if (response.ok && data.success) {
         feedback.style.color = '#10b981';
-        feedback.textContent = `Thank you, ${name}! Your message has been sent directly to Gmail.`;
+        feedback.textContent = `Thank you, ${name}! Your message has been send.`;
         form.reset();
       } else {
         feedback.style.color = '#ef4444';
